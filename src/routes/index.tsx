@@ -674,7 +674,6 @@ const GraduationCard = forwardRef<
         w-full
         max-w-[480px]
         overflow-hidden
-        rounded-[34px]
         bg-[#DA251C]
         shadow-[0_25px_70px_rgba(75,37,26,0.20)]
       "
@@ -741,14 +740,14 @@ const GraduationCard = forwardRef<
     "
   >
     <img
-      src="https://res.cloudinary.com/dzlvjxajy/image/upload/v1785502577/s3LOGO4_xmrm8x.png"
+      src="https://res.cloudinary.com/dzlvjxajy/image/upload/v1785517761/s3lpLOGO1_ed0llo.png"
       alt="Studio3Launchpad logo"
       crossOrigin="anonymous"
       className="
         absolute
         left-0
         top-[-4px]
-        h-auto
+        h-[24px]
         w-[90px]
         object-contain
       "
@@ -794,7 +793,7 @@ const GraduationCard = forwardRef<
         <h2
           className="
             font-card-display
-            text-[clamp(32px,9vw,34px)]
+            text-[clamp(32px,9vw,32px)]
             font-black
             uppercase
             leading-[0.78]
@@ -803,7 +802,7 @@ const GraduationCard = forwardRef<
         >
           Studio3LaunchPad
           <br />
-          Cohort2
+          Cohort 2
         </h2>
 
         {/* SUBTITLE */}
@@ -920,7 +919,7 @@ const GraduationCard = forwardRef<
               max-w-[380px]
               break-words
               font-card-display
-              text-[clamp(28px,8vw,32px)]
+              text-[clamp(20px,8vw,28px)]
               font-black
               uppercase
               leading-[0.82]
@@ -995,10 +994,10 @@ const GraduationCard = forwardRef<
         text-white
       "
           >
-            <span>GetCard</span>
+            <span>Studio3LaunchPad</span>
 
             <div className="flex items-center gap-2">
-              <span>@GetCard</span>
+              <span>@Studio3Launchpad</span>
               <div className="flex items-center gap-1.5">
                 <span>𝕏</span>
                 <FaLinkedinIn className="h-2 w-2" />
