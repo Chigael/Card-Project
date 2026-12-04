@@ -77,18 +77,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "LearnLaunch Graduation — Celebrate the Journey" },
+      { title: "Studio3LaunchPad Campus Ambassador — Celebrate the Journey" },
       {
         name: "description",
         content:
-          "Design and download a personalized LearnLaunch graduation card. Pick your track, add a message, and share your achievement.",
+          "Design and download a personalized Campus Ambassador card. Add your institution, pick a badge, and share your achievement.",
       },
-      { name: "author", content: "LearnLaunch" },
-      { property: "og:title", content: "LearnLaunch Graduation Card Studio" },
+      { name: "author", content: "Studio3LaunchPad" },
+      { property: "og:title", content: "Campus Ambassador Card Studio" },
       {
         property: "og:description",
         content:
-          "Create a premium, shareable LearnLaunch graduation card in seconds.",
+          "Create a premium, shareable Campus Ambassador card in seconds.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -107,7 +107,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;600;700&family=Great+Vibes&family=Instrument+Serif:ital@0;1&family=Lato:wght@400;700;900&display=swap",
       },
     ],
   }),

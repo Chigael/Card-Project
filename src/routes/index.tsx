@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { ReactNode, Ref } from "react";
+import type { CSSProperties, ReactNode, Ref } from "react";
 import { toPng } from "html-to-image";
 import {
   Upload,
@@ -23,8 +23,8 @@ import {
   FaTiktok,
   FaYoutube,
   FaLinkedinIn,
-  FaTwitter,
 } from "react-icons/fa";
+import { FaXTwitter } from "react-icons/fa6";
 
 export const Route = createFileRoute("/")({
   component: Studio,
@@ -51,36 +51,35 @@ export const Route = createFileRoute("/")({
   }),
 });
 
-const TRACKS = [
-  "Frontend Engineering",
-  "Backend Engineering",
-  "Product Management",
-  "UI/UX Design",
-  "Data Analytics",
-  "Cybersecurity",
-] as const;
-
 const BADGES = [
-  "#Studio3LaunchPadGraduate",
-  "#Studio3LaunchPad",
-  "#ClassOf2026",
-  "#Studio3LaunchPadCohort2"
+  "#Studio3LaunchPadCampusAmbassador",
+  "#Studio3LaunchPadAmbassador",
+  "#AmbassadorClassOf2026",
+   "#Studio3LaunchPadYouthAmbassadorClassOf2026",
+];
+
+const SOCIAL_ICONS = [
+  { label: "X", Icon: FaXTwitter },
+  { label: "LinkedIn", Icon: FaLinkedinIn },
+  { label: "Instagram", Icon: FaInstagram },
+  { label: "TikTok", Icon: FaTiktok },
+  { label: "YouTube", Icon: FaYoutube },
 ];
 
 const STORAGE_KEY = "Studio3LaunchPad-graduation-v1";
 
 type Data = {
   name: string;
-  track: string;
+  institution: string;
   personalLine: string;
   badge: string;
 };
 
 const DEFAULTS: Data = {
   name: "Dele Chukwu",
-  track: "Frontend Engineering",
-  personalLine: "Built with purpose. Shipping what's next.",
-  badge: "#Studio3LaunchPadGraduate",
+  institution: "University of Lagos",
+  personalLine: "Our goal is to build confident, future-ready leaders from every campus.Join the journey—learn, lead, and create your own success..",
+  badge: "#Studio3LaunchPadAmbassador",
 };
 
 function Studio() {
@@ -104,19 +103,21 @@ function Studio() {
 
       if (!raw) return;
 
-      const parsed = JSON.parse(raw) as Partial<Data>;
+      const parsed = JSON.parse(raw) as Partial<Data> & {
+        track?: string;
+        badges?: string[];
+      };
 
       setData((current) => ({
         ...current,
         ...parsed,
-
+        institution:
+          parsed.institution ||
+          parsed.track ||
+          current.institution,
         badge:
           parsed.badge ||
-          (
-            parsed as Partial<Data> & {
-              badges?: string[];
-            }
-          ).badges?.[0] ||
+          parsed.badges?.[0] ||
           current.badge,
       }));
     } catch {
@@ -174,7 +175,8 @@ function Studio() {
   /* DOWNLOAD */
 
   const canDownload =
-    data.name.trim().length > 0;
+    data.name.trim().length > 0 &&
+    data.institution.trim().length > 0;
 
   const handleDownload = useCallback(async () => {
     const card = cardRef.current;
@@ -207,13 +209,13 @@ function Studio() {
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, "-")
           .replace(/^-+|-+$/g, "") ||
-        "graduate";
+        "ambassador";
 
       const link =
         document.createElement("a");
 
       link.download =
-        `Studio3LaunchPad-graduation-${slug}.png`;
+        `Studio3LaunchPad-ambassador-${slug}.png`;
 
       link.href = dataUrl;
       link.style.display = "none";
@@ -229,7 +231,7 @@ function Studio() {
       }, 2200);
     } catch (error) {
       console.error(
-        "Graduation card export failed:",
+        "Ambassador card export failed:",
         error,
       );
 
@@ -243,18 +245,18 @@ function Studio() {
 
   /* SOCIAL CAPTIONS */
 
-  const trackTag = data.track.replace(
+  const institutionTag = data.institution.replace(
     /[^A-Za-z0-9]/g,
     "",
   );
 
   const captions = useMemo(
     () => ({
-      LinkedIn: `I'm officially a Studio3LaunchPad graduate! 🎓
+      LinkedIn: `I'm officially a Studio3LaunchPad Campus Ambassador! 🎓
 
 This journey has been filled with learning, building, challenges, growth, and moments that pushed me beyond what I thought I could do.
 
-I'm proud to have completed the Studio3LaunchPad program in ${data.track} and even more excited about what comes next.
+I'm proud to represent ${data.institution} as a Campus Ambassador and even more excited about what comes next.
 
 To everyone who taught, supported, challenged, and built alongside me — thank you.
 
@@ -262,37 +264,37 @@ This is not the end. It's another beginning.
 
 Here's to building what's next. 🚀
 
-#Studio3LaunchPad #Studio3LaunchPadGraduate #${trackTag}`,
+#Studio3LaunchPad #CampusAmbassador #${institutionTag}`,
 
-      "X / Twitter": `Officially a Studio3LaunchPad graduate 🎓
+      "X / Twitter": `Officially a Studio3LaunchPad Campus Ambassador 🎓
 
-Completed my journey in ${data.track}.
+Representing ${data.institution}.
 
 Learned. Built. Collaborated. Grew.
 
 Now it's time for the next chapter. 🚀
 
-#Studio3LaunchPad #Studio3LaunchPadGraduate`,
+#Studio3LaunchPad #CampusAmbassador`,
 
       Instagram: `WE DID IT. 🎓✨
 
-Officially a Studio3LaunchPad graduate!
+Officially a Studio3LaunchPad Campus Ambassador!
 
-I completed my journey in ${data.track}, and I'm leaving with more than just new skills — I'm leaving with projects, lessons, connections, confidence, and a bigger vision for what I can build.
+I'm representing ${data.institution}, and I'm leaving with more than just new skills — I'm leaving with projects, lessons, connections, confidence, and a bigger vision for what I can build.
 
 Here's to everything we learned and everything we're about to create. ❤️
 
-#Studio3LaunchPad #Studio3LaunchPadGraduate #TechGraduation #${trackTag}`,
+#Studio3LaunchPad #CampusAmbassador #TechCommunity #${institutionTag}`,
 
-      TikTok: `POV: You just graduated from Studio3LaunchPad 🎓
+      TikTok: `POV: You just became a Studio3LaunchPad Campus Ambassador 🎓
 
-${data.track} — done.
+${data.institution} — let's go.
 
 On to building what's next. 🚀
 
-#Studio3LaunchPad #Studio3LaunchPadGraduate #${trackTag}`,
+#Studio3LaunchPad #CampusAmbassador #${institutionTag}`,
     }),
-    [data.track, trackTag],
+    [data.institution, institutionTag],
   );
 
   return (
@@ -321,8 +323,9 @@ On to building what's next. 🚀
           </div>
 
           <p className="max-w-md text-sm text-[color:var(--color-ll-muted)] sm:text-right">
-            You made it. Celebrate the journey,
-            and everything you acheived!.
+            Celebrate your new role as a Campus
+            Ambassador — create a card worth
+            sharing!
           </p>
         </div>
       </header>
@@ -340,7 +343,7 @@ On to building what's next. 🚀
               </p>
 
               <h2 className="mt-1 font-display text-3xl uppercase">
-                Your graduation details
+                Your ambassador details
               </h2>
             </div>
 
@@ -365,36 +368,24 @@ On to building what's next. 🚀
                 />
               </FormBlock>
 
-              {/* TRACK */}
+              {/* INSTITUTION */}
 
-              <FormBlock label="Track">
-                <div className="flex flex-wrap gap-2">
-                  {TRACKS.map((track) => {
-                    const active =
-                      data.track === track;
-
-                    return (
-                      <button
-                        key={track}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() =>
-                          setData((current) => ({
-                            ...current,
-                            track,
-                          }))
-                        }
-                        className={`rounded-full border px-4 py-2 text-sm font-medium transition duration-150 ${
-                          active
-                            ? "border-[color:var(--color-ll-red)] bg-[color:var(--color-ll-red)] text-white shadow-sm"
-                            : "border-[color:var(--color-ll-border)] bg-white/60 text-[color:var(--color-ll-brown)] hover:border-[color:var(--color-ll-red)]/40"
-                        }`}
-                      >
-                        {track}
-                      </button>
-                    );
-                  })}
-                </div>
+              <FormBlock
+                label="Institution / Organisation"
+                hint="Required"
+              >
+                <input
+                  type="text"
+                  value={data.institution}
+                  onChange={(e) =>
+                    setData((current) => ({
+                      ...current,
+                      institution: e.target.value,
+                    }))
+                  }
+                  placeholder="University of Lagos"
+                  className="w-full rounded-xl border border-[color:var(--color-ll-border)] bg-white/70 px-4 py-3 text-base outline-none transition focus:border-[color:var(--color-ll-red)] focus:ring-4 focus:ring-[color:var(--color-ll-red)]/10"
+                />
               </FormBlock>
 
               {/* PERSONAL LINE */}
@@ -453,7 +444,7 @@ On to building what's next. 🚀
                 </div>
 
                 <p className="mt-2 text-xs text-[color:var(--color-ll-muted)]">
-                  Choose one badge to appear on your graduation card.
+                  Choose one badge to appear on your ambassador card.
                 </p>
               </FormBlock>
 
@@ -559,7 +550,7 @@ On to building what's next. 🚀
                 ) : (
                   <>
                     <Download className="h-4 w-4" />
-                    Download your graduation card
+                    Download your ambassador card
                   </>
                 )}
               </button>
@@ -609,7 +600,7 @@ On to building what's next. 🚀
       <footer className="mt-16 border-t border-[color:var(--color-ll-border)]/70">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-5 py-8 text-xs uppercase tracking-[0.22em] text-[color:var(--color-ll-muted)] sm:flex-row sm:px-8">
           <span>
-            Studio3LaunchPad · Graduation · Celebrate the Journey
+            Studio3LaunchPad · Campus Ambassador · Celebrate the Journey
           </span>
 
           <span>
@@ -663,350 +654,269 @@ const GraduationCard = forwardRef<
   { data, avatar },
   ref: Ref<HTMLDivElement>,
 ) {
+  const localRef = useRef<HTMLDivElement | null>(null);
+
+  const setRefs = useCallback(
+    (node: HTMLDivElement | null) => {
+      localRef.current = node;
+
+      if (typeof ref === "function") {
+        ref(node);
+      } else if (ref) {
+        (
+          ref as { current: HTMLDivElement | null }
+        ).current = node;
+      }
+    },
+    [ref],
+  );
+
+  /* Keep every element proportional to the card width. */
+
+  useEffect(() => {
+    const node = localRef.current;
+
+    if (!node) return;
+
+    const updateUnit = () => {
+      node.style.setProperty(
+        "--u",
+        `${node.clientWidth / 100}px`,
+      );
+    };
+
+    updateUnit();
+
+    const observer = new ResizeObserver(updateUnit);
+
+    observer.observe(node);
+
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div
-      ref={ref}
+      ref={setRefs}
       id="graduation-card"
-      className="
-        relative
-        mx-auto
-        aspect-[4/5]
-        w-full
-        max-w-[480px]
-        overflow-hidden
-        bg-[#DA251C]
-        shadow-[0_25px_70px_rgba(75,37,26,0.20)]
-      "
+      className="relative mx-auto aspect-[4/5] w-full max-w-[480px] overflow-hidden shadow-[0_25px_70px_rgba(75,37,26,0.20)]"
+      style={
+        {
+          "--u": "4.2px",
+          background:
+            "linear-gradient(180deg, #A81B15 0%, #8E1717 40%, #6D1419 72%, #56171F 100%)",
+        } as CSSProperties
+      }
     >
-      {/*BACKGROUND IMAGE*/}
+      {/* BACKGROUND DECORATIONS */}
 
-      <img
-        src="https://res.cloudinary.com/dzlvjxajy/image/upload/v1785493750/cardbg_e7hjcf.png"
-        alt=""
+      <div
         aria-hidden="true"
-        crossOrigin="anonymous"
-        className="
-          absolute
-          inset-0
-          h-full
-          w-full
-          object-cover
-        "
-      />
-
-      {/* RED BRAND OVERLAY */}
-
-      <div
-        className="
-          absolute
-          inset-0
-          bg-[#DA251C]/10
-          mix-blend-color
-        "
-      />
-
-      {/* DARK READABILITY OVERLAY */}
-
-      <div
-        className="
-          absolute
-          inset-0
-          bg-gradient-to-b
-          from-black/25
-          via-transparent
-          to-black/30
-        "
-      />
-
-      {/* TOP BRAND BAR*/}
-
-      <div className="
-    absolute
-    left-[7%]
-    right-[7%]
-    top-[20px]
-    z-20
-    flex
-    items-start
-    justify-between
-  "
->
-  {/* LOGO */}
-  <div
-    className="
-      relative
-      h-[24px]
-      w-[90px]
-    "
-  >
-    <img
-      src="https://res.cloudinary.com/dzlvjxajy/image/upload/v1785517761/s3lpLOGO1_ed0llo.png"
-      alt="Studio3Launchpad logo"
-      crossOrigin="anonymous"
-      className="
-        absolute
-        left-0
-        top-[-4px]
-        h-[24px]
-        w-[90px]
-        object-contain
-      "
-    />
-  </div>
-
-  {/* WEBSITE */}
-  <span
-    className="
-      pt-[4px]
-      text-[8px]
-      font-medium
-      tracking-[0.03em]
-      text-white
-    "
-  >
-    www.Studio3launchpad.com
-  </span>
-</div>
-
-      {/* MAIN CONTENT*/}
-
-      <div
-        className="
-          absolute
-          inset-x-0
-          top-[70px]
-          bottom-[60px]
-          z-10
-          flex
-          flex-col
-          items-center
-          justify-start
-          overflow-hidden
-          px-[8%]
-          pt-5
-          text-center
-          text-white
-        "
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
       >
-        {/* TITLE */}
+        {/* SOFT TRANSLUCENT CIRCLES */}
 
-        <h2
-          className="
-            font-card-display
-            text-[clamp(32px,9vw,32px)]
-            font-black
-            uppercase
-            leading-[0.78]
-            tracking-[-0.04em]
-          "
+        <div className="absolute right-[calc(-16*var(--u))] top-[calc(18*var(--u))] h-[calc(44*var(--u))] w-[calc(44*var(--u))] rounded-full border border-white/10 bg-white/[0.04]" />
+        <div className="absolute bottom-[calc(26*var(--u))] left-[calc(-10*var(--u))] h-[calc(32*var(--u))] w-[calc(32*var(--u))] rounded-full border border-white/10 bg-white/[0.03]" />
+        <div className="absolute bottom-[calc(10*var(--u))] right-[calc(8*var(--u))] h-[calc(18*var(--u))] w-[calc(18*var(--u))] rounded-full border border-white/10" />
+
+        {/* DOTTED CURVED LINE — TOP LEFT */}
+
+        <svg
+          viewBox="0 0 100 100"
+          className="absolute left-0 top-0 h-[calc(28*var(--u))] w-[calc(32*var(--u))] text-white/15"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="0.7"
+          strokeDasharray="1.6 2.4"
+          strokeLinecap="round"
         >
-          Studio3LaunchPad
-          <br />
-          Cohort 2
-        </h2>
+          <path d="M-6 28 C 10 28, 18 18, 20 2" />
+          <path d="M-4 40 C 16 40, 28 26, 30 4" />
+        </svg>
 
-        {/* SUBTITLE */}
+        {/* DOTTED CURVED LINE — BOTTOM RIGHT */}
 
-        <p
-          className="
-            mt-1
-            max-w-[280px]
-            text-[8px]
-            font-medium
-            italic
-            leading-4
-            tracking-wide
-            text-white/90
-          "
+        <svg
+          viewBox="0 0 100 100"
+          className="absolute bottom-0 right-0 h-[calc(28*var(--u))] w-[calc(32*var(--u))] text-white/15"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="0.7"
+          strokeDasharray="1.6 2.4"
+          strokeLinecap="round"
         >
-          Celebrating the journey and growth of our community.
-        </p>
+          <path d="M106 72 C 90 72, 82 82, 80 98" />
+          <path d="M104 60 C 84 60, 72 74, 70 96" />
+        </svg>
 
-        {/* AVATAR */}
+        {/* FAINT ACADEMIC LINE ART */}
 
-        <div
-          className="
-            mt-6
-            flex
-            h-[105px]
-            w-[105px]
-            shrink-0
-            items-center
-            justify-center
-            overflow-hidden
-            border-[3px]
-            border-white
-            bg-black/10
-            ring-4
-            ring-white/30
-          "
+        <svg
+          viewBox="0 0 120 90"
+          className="absolute bottom-[calc(8*var(--u))] left-[calc(2*var(--u))] h-[calc(24*var(--u))] w-[calc(32*var(--u))] text-white/[0.08]"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         >
-          {avatar ? (
-            <img
-              src={avatar}
-              alt={data.name}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <span
-              className="
-                font-card-display
-                text-5xl
-                font-bold
-                text-white
-              "
-            >
-              {data.name
-                ? data.name
-                    .trim()
-                    .charAt(0)
-                    .toUpperCase()
-                : "G"}
-            </span>
+          <rect x="10" y="64" width="96" height="12" rx="2" />
+          <rect x="20" y="50" width="76" height="12" rx="2" />
+          <path d="M42 50 L48 30 L92 30 L98 50" />
+          <path d="M52 38 L88 38" />
+        </svg>
+
+        {/* FAINT BROAD CURVE */}
+
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          className="absolute inset-x-0 top-[calc(34*var(--u))] h-[calc(60*var(--u))] w-full text-white/[0.05]"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="0.4"
+        >
+          <path d="M-5 55 C 25 35, 75 35, 105 55" />
+        </svg>
+      </div>
+
+      {/* TOP BRAND BAR */}
+
+      <div className="absolute left-[calc(7*var(--u))] right-[calc(7*var(--u))] top-[calc(3.5*var(--u))] z-20 flex items-start justify-between">
+        {/* LOGO */}
+
+        <div className="relative h-[calc(6*var(--u))] w-[calc(21*var(--u))]">
+          <img
+            src="https://res.cloudinary.com/dzlvjxajy/image/upload/v1785517761/s3lpLOGO1_ed0llo.png"
+            alt="Studio3Launchpad logo"
+            crossOrigin="anonymous"
+            className="absolute left-0 top-[-1px] h-full w-full object-contain"
+          />
+        </div>
+
+        {/* WEBSITE */}
+
+        <span className="pt-[calc(0.4*var(--u))] text-[calc(1.9*var(--u))] font-medium tracking-[0.03em] text-white">
+          www.Studio3launchpad.com
+        </span>
+      </div>
+
+      {/* CARD CONTENT — PADDED FROM HEADER AND FOOTER */}
+
+      <div className="absolute inset-x-0 top-[calc(12*var(--u))] bottom-[calc(15*var(--u))] z-10 flex flex-col items-center px-[calc(5*var(--u))] pb-[calc(1.5*var(--u))] pt-[calc(1.5*var(--u))] text-center">
+
+        {/* MAIN HEADING */}
+
+        <div className="flex flex-col items-center text-white">
+          <p className="font-script text-[1rem] leading-[1] text-white">
+            Congratulations
+          </p>
+
+          <h2 className="mt-[calc(0.4*var(--u))] font-lato text-[2rem] font-black uppercase leading-[1.05] tracking-[0.01em] text-white">
+            <span className="block">Campus</span>
+            <span className="block">Ambassador</span>
+          </h2>
+        </div>
+
+        {/* CENTRAL PROFILE CARD + BADGE */}
+
+        <div className="relative mt-[calc(2*var(--u))] h-[calc(44*var(--u))] w-[calc(38*var(--u))] shrink-0">
+          <div
+            className="h-full w-full overflow-hidden rounded-[calc(3.5*var(--u))] border-[calc(0.35*var(--u))] border-white/25 p-[calc(1.4*var(--u))] shadow-[0_calc(2*var(--u))_calc(6*var(--u))_rgba(0,0,0,0.28)]"
+            style={{
+              background:
+                "linear-gradient(180deg, #B8201A 0%, #A01A16 55%, #851616 100%)",
+            }}
+          >
+            {/* WHITE PORTRAIT FRAME */}
+
+            <div className="h-full w-full overflow-hidden rounded-[calc(2.2*var(--u))] bg-[#FBF7F0]">
+              {avatar ? (
+                <img
+                  src={avatar}
+                  alt={data.name}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="grid h-full w-full place-items-center">
+                  <span className="font-display text-[calc(18*var(--u))] leading-none text-[#DA251C]">
+                    {data.name
+                      ? data.name.trim().charAt(0).toUpperCase()
+                      : "A"}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* BADGE — ON BOTTOM EDGE OF PROFILE CARD */}
+
+          {data.badge && (
+            <div className="absolute bottom-0 left-1/2 z-30 w-fit max-w-[calc(78*var(--u))] -translate-x-1/2 translate-y-1/2">
+              <div className="flex items-center gap-[calc(0.6*var(--u))] rounded-full border border-[#DA251C]/40 bg-[#FBF7F0] px-[calc(2.4*var(--u))] py-[calc(0.8*var(--u))] text-[calc(1.9*var(--u))] font-bold uppercase tracking-[0.06em] text-[#4B251A] shadow-md">
+                <span className="text-[#DA251C]">
+                  ✦
+                </span>
+
+                <span className="min-w-0 truncate">
+                  {data.badge}
+                </span>
+              </div>
+            </div>
           )}
         </div>
 
-        {/* SELECTED BADGE */}
+        {/* NAME + INSTITUTION */}
 
-        {data.badge && (
-          <div className="mt-[-1px]">
-            <div
-              className="
-                flex
-                items-center
-                gap-1
-                rounded-full
-                bg-white
-                px-3
-                py-1.5
-                text-[7px]
-                font-bold
-                uppercase
-                tracking-[0.1em]
-                text-[#4B251A]
-                shadow-md
-              "
-            >
-              <span className="text-[#DA251C]">
-                ✦
-              </span>
+        <h3 className="mt-[calc(5*var(--u))] max-w-full break-words font-display text-[calc(5.2*var(--u))] font-black uppercase leading-[0.9] tracking-[-0.01em] text-white">
+          {data.name || "Your Name"}
+        </h3>
 
-              <span>{data.badge}</span>
-            </div>
-          </div>
-        )}
+        <p className="mt-[calc(0.9*var(--u))] max-w-full break-words text-[calc(2.5*var(--u))] font-semibold uppercase leading-[1.15] tracking-[0.06em] text-white/90">
+          {data.institution ||
+            "Your Institution Name"}
+        </p>
 
-        {/* GRADUATION STATUS */}
+        {/* PERSONAL LINE */}
 
-        <div className="mt-2">
-          <p
-            className="
-              text-[8px]
-              font-medium
-              uppercase
-              tracking-[0.28em]
-              text-white/90
-            "
-          >
-            Officially Graduated
-          </p>
-
-          {/* NAME */}
-
-          <h3
-            className="
-              mt-2
-              max-w-[380px]
-              break-words
-              font-card-display
-              text-[clamp(20px,8vw,28px)]
-              font-black
-              uppercase
-              leading-[0.82]
-              tracking-[-0.035em]
-            "
-          >
-            {data.name || "YOUR NAME"}
-          </h3>
-
-          {/* TRACK */}
-
-          <div
-            className="
-              mx-auto
-              mt-2
-              w-fit
-              max-w-[90%]
-              rounded-full
-              bg-[#DA251C]
-              px-5
-              py-1.5
-              text-[9px]
-              font-bold
-              text-white
-              shadow-md
-            "
-          >
-            {data.track}
-          </div>
-
-          {/* PERSONAL LINE */}
-
-          <p
-            className="
-              mx-auto
-              mt-4
-              max-w-[300px]
-              text-[8px]
-              font-semibold
-              italic
-              leading-4
-              text-white/95
-            "
-          >
-            {data.personalLine ||
-              "“You learned. You built. You made it.”"}
-          </p>
-        </div>
+        <p className="mt-[calc(4*var(--u))] max-w-[calc(84*var(--u))] text-center text-[calc(2.4*var(--u))] font-semibold italic leading-[1.35] text-white/90">
+          {data.personalLine ||
+            "“You learned. You built. You made it.”"}
+        </p>
       </div>
+
+      {/* LOWER DIVIDER */}
+
+      <div className="absolute left-[calc(7*var(--u))] right-[calc(7*var(--u))] top-[calc(111*var(--u))] z-10 border-t border-white/20" />
 
       {/* FOOTER / SOCIAL ICONS */}
 
-      <div
-        className="
-          absolute
-          bottom-[5%]
-          left-[7%]
-          right-[7%]
-          z-20
-          border-t
-          border-white/40
-          pt-3
-        "
-      >
-          <div
-            className="
-        flex
-        items-center
-        justify-between
-        text-[8px]
-        font-semibold
-        text-white
-      "
-          >
-            <span>Studio3LaunchPad</span>
+      <div className="absolute bottom-[calc(4*var(--u))] left-[calc(7*var(--u))] right-[calc(7*var(--u))] z-20 pt-[calc(1.6*var(--u))]">
+        <div className="flex items-center justify-between text-[calc(1.85*var(--u))] font-semibold text-white">
+          <span>Studio3LaunchPad</span>
 
-            <div className="flex items-center gap-2">
-              <span>@Studio3Launchpad</span>
-              <div className="flex items-center gap-1.5">
-                <span>𝕏</span>
-                <FaLinkedinIn className="h-2 w-2" />
-                <FaInstagram className="h-2 w-2" />
-                <FaTiktok className="h-2 w-2" />
-                <FaYoutube className="h-2 w-2" />
-              </div>
+          <div className="flex items-center gap-[calc(1.2*var(--u))]">
+            <span>@Studio3Launchpad</span>
+
+            <div className="flex items-center gap-[calc(0.7*var(--u))]">
+              {SOCIAL_ICONS.map(({ label, Icon }) => (
+                <span
+                  key={label}
+                  aria-label={label}
+                  className="grid h-[calc(4*var(--u))] w-[calc(4*var(--u))] place-items-center rounded-[calc(1*var(--u))] border border-white/25 bg-white/10"
+                >
+                  <Icon
+                    className="text-white"
+                    style={{
+                      width: "calc(2*var(--u))",
+                      height: "calc(2*var(--u))",
+                    }}
+                  />
+                </span>
+              ))}
             </div>
-            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
