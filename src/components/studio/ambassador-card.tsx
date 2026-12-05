@@ -197,6 +197,7 @@ export const AmbassadorCard = forwardRef<
                 <img
                   src={avatar}
                   alt={data.name}
+                  data-card-avatar="true"
                   className="h-full w-full object-cover"
                 />
               ) : (

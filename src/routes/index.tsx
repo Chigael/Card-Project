@@ -8,6 +8,7 @@ import {
 } from "react";
 import { toPng } from "html-to-image";
 import { AmbassadorForm } from "@/components/studio/ambassador-form";
+import { prepareAvatar } from "@/components/studio/avatar";
 import { CardPreview } from "@/components/studio/card-preview";
 import { CaptionsSection } from "@/components/studio/captions-section";
 import { StudioFooter } from "@/components/studio/studio-footer";
@@ -102,7 +103,7 @@ function Studio() {
 
   /* AVATAR UPLOAD */
 
-  const onAvatarChange = (file?: File | null) => {
+  const onAvatarChange = async (file?: File | null) => {
     setAvatarError(null);
 
     if (!file) return;
@@ -121,13 +122,13 @@ function Studio() {
       return;
     }
 
-    const reader = new FileReader();
-
-    reader.onload = () => {
-      setAvatar(reader.result as string);
-    };
-
-    reader.readAsDataURL(file);
+    try {
+      setAvatar(await prepareAvatar(file));
+    } catch {
+      setAvatarError(
+        "We couldn't read that photo. Try another image.",
+      );
+    }
   };
 
   /* DOWNLOAD */
@@ -150,8 +151,40 @@ function Studio() {
         });
       });
 
+      const images = Array.from(card.querySelectorAll("img"));
+
+      /* Make sure every visible image has finished decoding. */
+      await Promise.all(
+        images.map(async (image) => {
+          if (!image.complete) {
+            await new Promise<void>((resolve) => {
+              const done = () => resolve();
+
+              image.addEventListener("load", done, { once: true });
+              image.addEventListener("error", done, { once: true });
+            });
+          }
+
+          if (typeof image.decode === "function") {
+            try {
+              await image.decode();
+            } catch (error) {
+              if (image.hasAttribute("data-card-avatar")) {
+                throw error;
+              }
+            }
+          }
+
+          if (
+            image.hasAttribute("data-card-avatar") &&
+            (!image.complete || image.naturalWidth === 0)
+          ) {
+            throw new Error("Uploaded photo could not be decoded for export.");
+          }
+        }),
+      );
+
       const dataUrl = await toPng(card, {
-        cacheBust: true,
         pixelRatio: 3,
         backgroundColor: "#DA251C",
         skipFonts: false,

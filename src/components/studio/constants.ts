@@ -11,7 +11,7 @@ export const BADGES = [
   "#Studio3LaunchPadCampusAmbassador",
   "#Studio3LaunchPadAmbassador",
   "#AmbassadorClassOf2026",
-  "#Studio3LaunchPadYouthAmbassadorClassOf2026",
+  "#Studio3LaunchPadYouthAmbassador",
 ];
 
 export const SOCIAL_ICONS = [

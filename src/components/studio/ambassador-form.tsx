@@ -15,7 +15,9 @@ type AmbassadorFormProps = {
   setData: Dispatch<SetStateAction<Data>>;
   avatar?: string;
   avatarError: string | null;
-  onAvatarChange: (file?: File | null) => void;
+  onAvatarChange: (
+    file?: File | null,
+  ) => void | Promise<void>;
   onRemoveAvatar: () => void;
 };
 
@@ -158,7 +160,13 @@ export function AmbassadorForm({
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
                 className="sr-only"
-                onChange={(e) => onAvatarChange(e.target.files?.[0])}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+
+                  e.target.value = "";
+
+                  void onAvatarChange(file);
+                }}
               />
             </label>
 
