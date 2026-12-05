@@ -170,11 +170,11 @@ export const AmbassadorCard = forwardRef<
         {/* MAIN HEADING */}
 
         <div className="flex flex-col items-center text-white">
-          <p className="font-script text-[1rem] leading-[1] text-white">
+          <p className="font-script text-[1.2rem] leading-[1] text-white">
             Congratulations
           </p>
 
-          <h2 className="mt-[calc(0.4*var(--u))] font-display text-[2rem] font-black uppercase leading-[1.05] tracking-[0.01em] text-white">
+          <h2 className="mt-[calc(0.4*var(--u))] font-outfit text-[2rem] font-black uppercase leading-[1.05] tracking-[0.01em] text-white">
             <span className="block">Campus</span>
             <span className="block">Ambassador</span>
           </h2>
@@ -182,7 +182,7 @@ export const AmbassadorCard = forwardRef<
 
         {/* CENTRAL PROFILE CARD + BADGE */}
 
-        <div className="relative mt-[calc(2*var(--u))] h-[calc(44*var(--u))] w-[calc(38*var(--u))] shrink-0">
+        <div className="relative mt-[calc(2*var(--u))] h-[calc(42*var(--u))] w-[calc(38*var(--u))] shrink-0">
           <div
             className="h-full w-full overflow-hidden rounded-[calc(3.5*var(--u))] border-[calc(0.35*var(--u))] border-white/25 p-[calc(1.4*var(--u))] shadow-[0_calc(2*var(--u))_calc(6*var(--u))_rgba(0,0,0,0.28)]"
             style={{
@@ -228,7 +228,7 @@ export const AmbassadorCard = forwardRef<
 
         {/* NAME + INSTITUTION */}
 
-        <h3 className="mt-[calc(5*var(--u))] max-w-full break-words font-display text-[calc(5.2*var(--u))] font-black uppercase leading-[0.9] tracking-[-0.01em] text-white">
+        <h3 className="mt-[calc(5*var(--u))] max-w-full break-words font-outfit text-[calc(5.2*var(--u))] font-black uppercase leading-[0.9] tracking-[-0.01em] text-white">
           {data.name || "Your Name"}
         </h3>
 
@@ -240,7 +240,7 @@ export const AmbassadorCard = forwardRef<
 
         <p className="mt-[calc(4*var(--u))] max-w-[calc(84*var(--u))] whitespace-pre-line text-center text-[calc(2.4*var(--u))] font-semibold italic leading-[1.35] text-white/90">
           {data.personalLine ||
-            "“You learned. You built. You made it.”"}
+            "Building confident, future-ready leaders from every campus. Join the journey-learn, lead, and create your own success."}
         </p>
       </div>
 
