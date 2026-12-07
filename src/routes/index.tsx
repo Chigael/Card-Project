@@ -1,3 +1,4 @@
+
 import { createFileRoute } from "@tanstack/react-router";
 import {
   useCallback,
@@ -7,20 +8,27 @@ import {
   useState,
 } from "react";
 import { toPng } from "html-to-image";
+
 import { AmbassadorForm } from "@/components/studio/ambassador-form";
 import { prepareAvatar } from "@/components/studio/avatar";
 import { CardPreview } from "@/components/studio/card-preview";
 import { CaptionsSection } from "@/components/studio/captions-section";
 import { StudioFooter } from "@/components/studio/studio-footer";
 import { StudioHeader } from "@/components/studio/studio-header";
+
 import {
   DEFAULTS,
   STORAGE_KEY,
 } from "@/components/studio/constants";
-import type { Data, ExportState } from "@/components/studio/types";
+
+import type {
+  Data,
+  ExportState,
+} from "@/components/studio/types";
 
 export const Route = createFileRoute("/")({
   component: Studio,
+
   head: () => ({
     meta: [
       {
@@ -47,26 +55,18 @@ export const Route = createFileRoute("/")({
 function Studio() {
   const [data, setData] = useState<Data>(DEFAULTS);
 
-  const [avatar, setAvatar] = useState<string | undefined>(undefined);
-  const avatarUrlRef = useRef<string | undefined>(undefined);
+  const [avatar, setAvatar] = useState<string | undefined>(
+    undefined
+  );
 
   const [avatarError, setAvatarError] = useState<string | null>(
-    null,
+    null
   );
 
   const [exportState, setExportState] =
     useState<ExportState>("idle");
 
   const cardRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    return () => {
-      const current = avatarUrlRef.current;
-      if (current?.startsWith("blob:")) {
-        URL.revokeObjectURL(current);
-      }
-    };
-  }, []);
 
   /* RESTORE SAVED DATA */
 
@@ -84,17 +84,19 @@ function Studio() {
       setData((current) => ({
         ...current,
         ...parsed,
+
         institution:
           parsed.institution ||
           parsed.track ||
           current.institution,
+
         badge:
           parsed.badge ||
           parsed.badges?.[0] ||
           current.badge,
       }));
     } catch {
-      /* Ignore malformed storage */
+      // Ignore malformed storage.
     }
   }, []);
 
@@ -104,10 +106,10 @@ function Studio() {
     try {
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify(data),
+        JSON.stringify(data)
       );
     } catch {
-      /* Ignore storage errors */
+      // Ignore storage errors.
     }
   }, [data]);
 
@@ -118,16 +120,21 @@ function Studio() {
 
     if (!file) return;
 
-    if (!/^image\/(jpeg|jpg|png|webp)$/i.test(file.type)) {
+    // Validate image type when the browser provides it.
+    if (
+      file.type &&
+      !file.type.startsWith("image/")
+    ) {
       setAvatarError(
-        "Please upload a JPG, PNG, or WEBP file.",
+        "Please select a valid image."
       );
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
+    // Allow larger photos from mobile devices.
+    if (file.size > 10 * 1024 * 1024) {
       setAvatarError(
-        "File is over 5MB. Try a smaller photo.",
+        "Image is larger than 10MB. Please choose a smaller photo."
       );
       return;
     }
@@ -135,16 +142,17 @@ function Studio() {
     try {
       const nextAvatar = await prepareAvatar(file);
 
-      const previous = avatarUrlRef.current;
-      if (previous?.startsWith("blob:")) {
-        URL.revokeObjectURL(previous);
-      }
-
-      avatarUrlRef.current = nextAvatar;
+      // Store the processed image as a Base64 data URL.
       setAvatar(nextAvatar);
-    } catch {
+
+    } catch (error) {
+      console.error(
+        "Avatar processing failed:",
+        error
+      );
+
       setAvatarError(
-        "We couldn't read that photo. Try another image.",
+        "We couldn't process this photo. Please try a JPG or PNG image."
       );
     }
   };
@@ -162,86 +170,153 @@ function Studio() {
 
     setExportState("loading");
 
+    let downloadUrl: string | undefined;
+
     try {
+      // Wait for React and browser rendering.
       await new Promise<void>((resolve) => {
         requestAnimationFrame(() => {
           requestAnimationFrame(() => resolve());
         });
       });
 
-      const images = Array.from(card.querySelectorAll("img"));
+      // Collect all images inside the card.
+      const images = Array.from(
+        card.querySelectorAll("img")
+      );
 
-      /* Make sure every visible image has finished decoding. */
+      // Wait for every image to finish loading and decoding.
       await Promise.all(
         images.map(async (image) => {
           if (!image.complete) {
-            await new Promise<void>((resolve) => {
-              const done = () => resolve();
+            await new Promise<void>((resolve, reject) => {
+              const handleLoad = () => {
+                cleanup();
+                resolve();
+              };
 
-              image.addEventListener("load", done, { once: true });
-              image.addEventListener("error", done, { once: true });
+              const handleError = () => {
+                cleanup();
+                reject(
+                  new Error("A card image failed to load.")
+                );
+              };
+
+              const cleanup = () => {
+                image.removeEventListener("load", handleLoad);
+                image.removeEventListener("error", handleError);
+              };
+
+              image.addEventListener("load", handleLoad, {
+                once: true,
+              });
+
+              image.addEventListener("error", handleError, {
+                once: true,
+              });
             });
           }
 
-          if (typeof image.decode === "function") {
-            try {
-              await image.decode();
-            } catch (error) {
-              if (image.hasAttribute("data-card-avatar")) {
-                throw error;
-              }
-            }
+          if (image.naturalWidth === 0) {
+            throw new Error(
+              "A card image is unavailable."
+            );
           }
 
-          if (
-            image.hasAttribute("data-card-avatar") &&
-            (!image.complete || image.naturalWidth === 0)
-          ) {
-            throw new Error("Uploaded photo could not be decoded for export.");
+          if (typeof image.decode === "function") {
+            await image.decode();
           }
-        }),
+        })
       );
 
+      // Verify that the uploaded photograph is available.
+      const avatarImage =
+        card.querySelector<HTMLImageElement>(
+          "img[data-card-avatar]"
+        );
+
+      if (
+        avatarImage &&
+        (
+          !avatarImage.complete ||
+          avatarImage.naturalWidth === 0
+        )
+      ) {
+        throw new Error(
+          "Uploaded photograph is unavailable."
+        );
+      }
+
+      // Generate the PNG.
       const dataUrl = await toPng(card, {
         pixelRatio: 3,
         backgroundColor: "#DA251C",
+        cacheBust: false,
         skipFonts: false,
-        fetchRequestInit: {
-          mode: "cors",
-        },
+
         style: {
           margin: "0",
         },
       });
 
+      // Convert the generated PNG into a Blob.
+      const response = await fetch(dataUrl);
+
+      if (!response.ok) {
+        throw new Error("Could not generate the PNG file.");
+      }
+
+      const pngBlob = await response.blob();
+
+      downloadUrl = URL.createObjectURL(pngBlob);
+
+      // Generate filename.
       const slug =
         data.name
           .trim()
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-+|-+$/g, "") || "ambassador";
+          .replace(/^-+|-+$/g, "") ||
+        "ambassador";
 
+      // Trigger download.
       const link = document.createElement("a");
 
-      link.download = `Studio3LaunchPad-ambassador-${slug}.png`;
+      link.href = downloadUrl;
 
-      link.href = dataUrl;
+      link.download =
+        `Studio3LaunchPad-ambassador-${slug}.png`;
+
       link.style.display = "none";
 
       document.body.appendChild(link);
+
       link.click();
-      document.body.removeChild(link);
+
+      link.remove();
+
+      // Release the temporary download URL.
+      window.setTimeout(() => {
+        if (downloadUrl) {
+          URL.revokeObjectURL(downloadUrl);
+        }
+      }, 30000);
 
       setExportState("done");
 
       window.setTimeout(() => {
         setExportState("idle");
       }, 2200);
+
     } catch (error) {
       console.error(
         "Ambassador card export failed:",
-        error,
+        error
       );
+
+      if (downloadUrl) {
+        URL.revokeObjectURL(downloadUrl);
+      }
 
       setExportState("error");
 
@@ -255,7 +330,7 @@ function Studio() {
 
   const institutionTag = data.institution.replace(
     /[^A-Za-z0-9]/g,
-    "",
+    ""
   );
 
   const captions = useMemo(
@@ -304,15 +379,20 @@ If you're part of Studio3Launchpad too, let's connect — what are you currently
 
 #Studio3Launchpad #StudentAmbassador #LearningByDoing #${institutionTag}`,
     }),
-    [data.institution, institutionTag],
+    [data.institution, institutionTag]
   );
+
+  /* PAGE */
 
   return (
     <div className="min-h-screen bg-[color:var(--color-ll-cream)] font-sans text-[color:var(--color-ll-brown)] antialiased">
+
       <StudioHeader />
 
       <main className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
+
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
+
           <AmbassadorForm
             data={data}
             setData={setData}
@@ -330,12 +410,15 @@ If you're part of Studio3Launchpad too, let's connect — what are you currently
             exportState={exportState}
             onDownload={handleDownload}
           />
+
         </div>
 
         <CaptionsSection captions={captions} />
+
       </main>
 
       <StudioFooter />
+
     </div>
   );
 }
