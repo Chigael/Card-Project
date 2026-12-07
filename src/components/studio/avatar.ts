@@ -91,7 +91,18 @@ export async function prepareAvatar(file: File): Promise<string> {
     context.fillRect(0, 0, width, height);
     context.drawImage(decoded.source, 0, 0, width, height);
 
-    return canvas.toDataURL("image/jpeg", AVATAR_JPEG_QUALITY);
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(
+        (value) => {
+          if (value) resolve(value);
+          else reject(new Error("Could not process image."));
+        },
+        "image/jpeg",
+        AVATAR_JPEG_QUALITY,
+      );
+    });
+
+    return URL.createObjectURL(blob);
   } finally {
     decoded.release?.();
   }

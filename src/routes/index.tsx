@@ -47,7 +47,8 @@ export const Route = createFileRoute("/")({
 function Studio() {
   const [data, setData] = useState<Data>(DEFAULTS);
 
-  const [avatar, setAvatar] = useState<string | undefined>();
+  const [avatar, setAvatar] = useState<string | undefined>(undefined);
+  const avatarUrlRef = useRef<string | undefined>(undefined);
 
   const [avatarError, setAvatarError] = useState<string | null>(
     null,
@@ -57,6 +58,15 @@ function Studio() {
     useState<ExportState>("idle");
 
   const cardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    return () => {
+      const current = avatarUrlRef.current;
+      if (current?.startsWith("blob:")) {
+        URL.revokeObjectURL(current);
+      }
+    };
+  }, []);
 
   /* RESTORE SAVED DATA */
 
@@ -123,7 +133,15 @@ function Studio() {
     }
 
     try {
-      setAvatar(await prepareAvatar(file));
+      const nextAvatar = await prepareAvatar(file);
+
+      const previous = avatarUrlRef.current;
+      if (previous?.startsWith("blob:")) {
+        URL.revokeObjectURL(previous);
+      }
+
+      avatarUrlRef.current = nextAvatar;
+      setAvatar(nextAvatar);
     } catch {
       setAvatarError(
         "We couldn't read that photo. Try another image.",
@@ -188,6 +206,9 @@ function Studio() {
         pixelRatio: 3,
         backgroundColor: "#DA251C",
         skipFonts: false,
+        fetchRequestInit: {
+          mode: "cors",
+        },
         style: {
           margin: "0",
         },
