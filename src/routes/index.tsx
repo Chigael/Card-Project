@@ -7,10 +7,12 @@ import {
   useRef,
   useState,
 } from "react";
-import { toPng } from "html-to-image";
-
 import { AmbassadorForm } from "@/components/studio/ambassador-form";
 import { prepareAvatar } from "@/components/studio/avatar";
+import {
+  canvasToPngBlob,
+  renderCardToCanvas,
+} from "@/components/studio/card-export";
 import { CardPreview } from "@/components/studio/card-preview";
 import { CaptionsSection } from "@/components/studio/captions-section";
 import { StudioFooter } from "@/components/studio/studio-footer";
@@ -248,25 +250,13 @@ function Studio() {
       }
 
       // Generate the PNG.
-      const dataUrl = await toPng(card, {
+      const canvas = await renderCardToCanvas(card, {
         pixelRatio: 3,
         backgroundColor: "#DA251C",
-        cacheBust: false,
-        skipFonts: false,
-
-        style: {
-          margin: "0",
-        },
       });
 
       // Convert the generated PNG into a Blob.
-      const response = await fetch(dataUrl);
-
-      if (!response.ok) {
-        throw new Error("Could not generate the PNG file.");
-      }
-
-      const pngBlob = await response.blob();
+      const pngBlob = await canvasToPngBlob(canvas);
 
       downloadUrl = URL.createObjectURL(pngBlob);
 

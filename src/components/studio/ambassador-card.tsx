@@ -192,7 +192,10 @@ export const AmbassadorCard = forwardRef<
           >
             {/* WHITE PORTRAIT FRAME */}
 
-            <div className="h-full w-full overflow-hidden rounded-[calc(2.2*var(--u))] bg-[#FBF7F0]">
+            <div
+              data-card-avatar-frame="true"
+              className="h-full w-full overflow-hidden rounded-[calc(2.2*var(--u))] bg-[#FBF7F0]"
+            >
               {avatar ? (
                 <img
                   src={avatar}
@@ -215,7 +218,10 @@ export const AmbassadorCard = forwardRef<
           {/* BADGE — ON BOTTOM EDGE OF PROFILE CARD */}
 
           {data.badge && (
-            <div className="absolute bottom-0 left-1/2 z-30 w-fit max-w-[calc(78*var(--u))] -translate-x-1/2 translate-y-1/2">
+            <div
+              data-card-badge="true"
+              className="absolute bottom-0 left-1/2 z-30 w-fit max-w-[calc(78*var(--u))] -translate-x-1/2 translate-y-1/2"
+            >
               <div className="flex items-center gap-[calc(0.6*var(--u))] rounded-full border border-[#DA251C]/40 bg-[#FBF7F0] px-[calc(2.4*var(--u))] py-[calc(0.8*var(--u))] text-[calc(1.9*var(--u))] font-bold uppercase tracking-[0.06em] text-[#4B251A] shadow-md">
                 <span className="text-[#DA251C]">✦</span>
 
